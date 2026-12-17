@@ -1,0 +1,30 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mihbara-${{ matrix.os }}
+          path: |
+            target/release/mihbara
+            target/release/mihbara.exe
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-linux-android
+      - run: cargo install cargo-apk
+      - run: cargo apk build --lib --target aarch64-linux-android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mihbara-android
+          path: target/debug/apk/*.apk
